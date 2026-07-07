@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>FAP FAP — contre Mbarga</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night: #14171f;
+    --night-2: #1c202b;
+    --bulb: #e8a33d;
+    --bulb-dim: #a97531;
+    --clay: #b7472a;
+    --cream: #f1e6d2;
+    --ink: #232733;
+    --dust: #9a9384;
+    --win-green: #4c8c6e;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent; user-select:none;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    min-height:100vh;
+    min-height:100dvh;
+    background:
+      radial-gradient(ellipse 120% 60% at 50% 8%, rgba(232,163,61,0.16), transparent 60%),
+      var(--night);
+    color: var(--cream);
+    font-family: 'Work Sans', sans-serif;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    position:relative;
+  }
+  /* single-bulb vignette signature */
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    pointer-events:none;
+    background: radial-gradient(circle at 50% 0%, rgba(232,163,61,0.10) 0%, rgba(20,23,31,0) 38%),
+                radial-gradient(ellipse 140% 90% at 50% 100%, rgba(0,0,0,0.55), transparent 55%);
+    z-index: 5;
+    animation: flicker 6s ease-in-out infinite;
+  }
+  @keyframes flicker{
+    0%,100%{opacity:1;} 48%{opacity:1;} 49%{opacity:0.85;} 50%{opacity:1;} 92%{opacity:1;} 93%{opacity:0.9;} 94%{opacity:1;}
+  }
+
+  h1,.display{ font-family:'Anton', sans-serif; letter-spacing:0.04em; }
+  .mono{ font-family:'JetBrains Mono', monospace; }
+
+  header{
+    padding: max(10px, env(safe-area-inset-top)) 16px 8px;
+    text-align:center;
+    position:relative;
+    z-index:10;
+  }
+  header h1{
+    margin:0;
+    font-size: 30px;
+    color: var(--bulb);
+    text-shadow: 0 0 18px rgba(232,163,61,0.45);
+  }
+  header .sub{
+    margin-top:2px;
+    font-size:11px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color: var(--dust);
+  }
+
+  .scorebar{
+    display:flex; justify-content:space-between; align-items:center;
+    margin: 8px 16px 0;
+    padding: 8px 14px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(232,163,61,0.18);
+    border-radius: 10px;
+    font-family:'JetBrains Mono', monospace;
+    font-size: 13px;
+    position:relative; z-index:10;
+  }
+  .scorebar .who{ color:var(--dust); font-size:10px; letter-spacing:0.1em; text-transform:uppercase; display:block;}
+  .scorebar .val{ font-size:20px; color:var(--cream); font-weight:600;}
+  .scorebar .val.me{ color: var(--bulb); }
+  .scorebar .mid{ color:var(--dust); font-size:11px; text-align:center; }
+
+  .history-wrap{
+    margin: 8px 16px 0;
+    position:relative; z-index:10;
+  }
+  .history-label{
+    font-size:10px; letter-spacing:0.12em; text-transform:uppercase; color:var(--dust);
+    margin-bottom:4px;
+  }
+  .history-row{
+    display:flex; gap:6px;
+    overflow-x:auto;
+    padding:6px 2px 8px;
+    -webkit-overflow-scrolling:touch;
+  }
+  .history-row::-webkit-scrollbar{ height:4px; }
+  .history-row::-webkit-scrollbar-thumb{ background: rgba(232,163,61,0.25); border-radius:4px; }
+  .hchip{
+    flex-shrink:0;
+    width:32px; height:44px;
+    border-radius:5px;
+    background: var(--cream);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    font-family:'JetBrains Mono', monospace;
+    font-weight:700;
+    font-size:13px;
+    position:relative;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  }
+  .hchip .dot{
+    position:absolute; bottom:2px; width:6px; height:6px; border-radius:50%;
+  }
+  .hchip.owner-you .dot{ background: var(--bulb); }
+  .hchip.owner-ai .dot{ background: var(--clay); }
+  .hchip.suit-Black{ color:#1c1c1c; }
+  .hchip.suit-Tchaka{ color:#2f5233; }
+  .hchip.suit-Coubie{ color:#9c2b2b; }
+  .hchip.suit-Zing{ color:#1c5b8f; }
+  .hchip.passe{
+    background: rgba(255,255,255,0.06);
+    color: var(--dust);
+    font-size:9px;
+    font-family:'Work Sans';
+    font-weight:600;
+    border:1px dashed rgba(241,230,212,0.25);
+  }
+  .hchip-empty{
+    font-size:11px; color:var(--dust); font-family:'Work Sans'; padding: 10px 4px;
+  }
+
+  main{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    padding: 10px 12px;
+    min-height:0;
+    position:relative; z-index:10;
+  }
+
+  .ai-zone{
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+    padding: 6px 0 2px;
+  }
+  .ai-label{ font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:var(--dust); }
+  .ai-cards{ display:flex; gap:-8px; }
+  .facedown{
+    width:30px; height:44px;
+    background: repeating-linear-gradient(135deg, var(--clay), var(--clay) 4px, #8f3620 4px, #8f3620 8px);
+    border:1px solid rgba(0,0,0,0.4);
+    border-radius:5px;
+    margin-left:-14px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+  }
+  .facedown:first-child{margin-left:0;}
+
+  .table{
+    flex:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap: 22px;
+    position:relative;
+    min-height: 130px;
+  }
+  .demand-badge{
+    position:absolute; top:-2px; left:50%; transform:translateX(-50%);
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color: var(--dust);
+    background: rgba(0,0,0,0.25);
+    padding:3px 10px;
+    border-radius: 20px;
+    border:1px solid rgba(255,255,255,0.08);
+  }
+  .demand-badge b{ color:var(--bulb); font-weight:700; }
+
+  .slot{
+    width:74px; height:104px;
+    border-radius:8px;
+    border: 1.5px dashed rgba(241,230,212,0.18);
+    display:flex; align-items:center; justify-content:center;
+    position:relative;
+  }
+  .slot-label{
+    position:absolute; bottom:-18px; font-size:9px; letter-spacing:0.1em; text-transform:uppercase; color:var(--dust);
+  }
+
+  .card{
+    width:70px; height:100px;
+    background: var(--cream);
+    border-radius:8px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.45);
+    display:flex; flex-direction:column; justify-content:space-between;
+    padding:6px 7px;
+    color: var(--ink);
+    font-weight:700;
+    position:relative;
+    animation: dealIn 0.28s ease-out;
+    flex-shrink:0;
+  }
+  @keyframes dealIn{ from{ transform: translateY(-16px) scale(0.9); opacity:0;} to{transform:none; opacity:1;} }
+
+  .card .rank{ font-size:20px; font-family:'JetBrains Mono',monospace; line-height:1; }
+  .card .suitname{ font-size:9px; letter-spacing:0.06em; text-transform:uppercase; align-self:flex-end; opacity:0.85;}
+  .card.suit-Black{ color:#1c1c1c; }
+  .card.suit-Tchaka{ color:#2f5233; }
+  .card.suit-Coubie{ color:#9c2b2b; }
+  .card.suit-Zing{ color:#1c5b8f; }
+  .card .badge{
+    position:absolute; top:5px; right:6px;
+    width:8px; height:8px; border-radius:50%;
+  }
+  .card.suit-Black .badge{background:#1c1c1c;}
+  .card.suit-Tchaka .badge{background:#2f5233;}
+  .card.suit-Coubie .badge{background:#9c2b2b;}
+  .card.suit-Zing .badge{background:#1c5b8f;}
+
+  .hand-zone{
+    padding: 10px 0 max(10px, env(safe-area-inset-bottom));
+  }
+  .hand-label{
+    text-align:center; font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:var(--dust); margin-bottom:6px;
+  }
+  .hand{
+    display:flex; justify-content:center; gap:8px; flex-wrap:wrap;
+    min-height:108px;
+  }
+  .hand .card{ cursor:pointer; transition: transform 0.15s; }
+  .hand .card.playable:active{ transform: translateY(-6px) scale(1.03); }
+  .hand .card.playable{ box-shadow: 0 0 0 2px var(--bulb), 0 4px 10px rgba(0,0,0,0.45); }
+  .hand .card.blocked{ opacity:0.35; filter: grayscale(0.5); cursor:default; }
+
+  .actions{
+    display:flex; gap:8px; justify-content:center; margin-top:10px; flex-wrap:wrap;
+  }
+  button{
+    font-family:'Work Sans', sans-serif;
+    font-weight:600;
+    font-size:13px;
+    padding:10px 16px;
+    border-radius:8px;
+    border:1px solid rgba(241,230,212,0.2);
+    background: rgba(255,255,255,0.04);
+    color: var(--cream);
+    cursor:pointer;
+  }
+  button.primary{ background: var(--bulb); color:#20160a; border-color:var(--bulb); }
+  button.danger{ background: var(--clay); color:var(--cream); border-color:var(--clay); }
+  button:disabled{ opacity:0.3; cursor:default; }
+  button:focus-visible{ outline:2px solid var(--bulb); outline-offset:2px; }
+
+  .toast{
+    position:fixed; left:50%; top:18%; transform:translate(-50%,0);
+    background: rgba(20,23,31,0.96);
+    border:1px solid var(--bulb);
+    color: var(--bulb);
+    padding: 12px 20px;
+    border-radius:10px;
+    font-family:'Anton', sans-serif;
+    letter-spacing:0.03em;
+    font-size:16px;
+    z-index:50;
+    text-align:center;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+    max-width: 86vw;
+    opacity:0; pointer-events:none;
+    transition: opacity 0.25s;
+  }
+  .toast.show{ opacity:1; }
+  .toast .sub{ display:block; font-family:'Work Sans'; font-size:11px; color:var(--cream); font-weight:500; letter-spacing:0.02em; margin-top:4px; }
+
+  .log{
+    position: fixed; right:8px; bottom:8px;
+    max-width: 58vw;
+    font-size:10.5px;
+    color: var(--dust);
+    text-align:right;
+    z-index:8;
+    line-height:1.5;
+    pointer-events:none;
+  }
+  .log span{ display:block; }
+  .log .fresh{ color: var(--cream); }
+
+  .overlay{
+    position:fixed; inset:0; background:rgba(10,11,15,0.88);
+    display:flex; align-items:center; justify-content:center;
+    z-index:60; flex-direction:column; gap:16px; padding:24px; text-align:center;
+  }
+  .overlay h2{ font-family:'Anton'; color:var(--bulb); font-size:26px; margin:0; }
+  .overlay p{ color:var(--cream); font-size:14px; max-width:320px; margin:0; }
+  .hidden{ display:none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FAP FAP</h1>
+  <div class="sub">Duel de quartier · Toi contre Mbarga</div>
+</header>
+
+<div class="scorebar">
+  <div>
+    <span class="who">Toi</span>
+    <span class="val me mono" id="scoreYou">0</span>
+  </div>
+  <div class="mid">Premier à <span id="targetScore">5</span></div>
+  <div style="text-align:right;">
+    <span class="who">Mbarga</span>
+    <span class="val mono" id="scoreAI">0</span>
+  </div>
+</div>
+
+<div class="history-wrap">
+  <div class="history-label">Cartes jouées cette manche</div>
+  <div class="history-row" id="historyRow"></div>
+</div>
+
+<main>
+  <div class="ai-zone">
+    <div class="ai-label">Mbarga · <span id="aiCount">5</span> cartes</div>
+    <div class="ai-cards" id="aiCardsRow"></div>
+  </div>
+
+  <div class="table">
+    <div class="demand-badge" id="demandBadge">à toi de commander</div>
+    <div class="slot"><span class="slot-label">Mbarga</span><div id="aiSlot"></div></div>
+    <div class="slot"><span class="slot-label">Toi</span><div id="youSlot"></div></div>
+  </div>
+
+  <div class="hand-zone">
+    <div class="hand-label">Ta main</div>
+    <div class="hand" id="playerHand"></div>
+    <div class="actions">
+      <button id="btnAnnounce" class="danger hidden">Annoncer victoire !</button>
+      <button id="btnPasse" class="hidden">Je suis en passe</button>
+      <button id="btnCut" class="primary hidden">Couper le deck</button>
+      <button id="btnNext" class="primary hidden">Manche suivante</button>
+    </div>
+  </div>
+</main>
+
+<div class="log mono" id="log"></div>
+<div class="toast" id="toast"><span id="toastMain"></span><span class="sub" id="toastSub"></span></div>
+
+<div class="overlay" id="cutOverlay">
+  <h2>Je partage ou je dépose ?</h2>
+  <p id="cutQuestion">Mbarga mélange les cartes.</p>
+  <button class="primary" id="btnStart">Couper le deck</button>
+</div>
+
+<div class="overlay hidden" id="matchOverOverlay">
+  <h2 id="matchOverTitle">Victoire !</h2>
+  <p id="matchOverText"></p>
+  <button class="primary" id="btnRestart">Rejouer</button>
+</div>
+
+<script>
+(function(){
+  const SUITS = ['Black','Tchaka','Coubie','Zing'];
+  const QUARTIER_NAME = {Black:'Black',Tchaka:'Tchaka',Coubie:'Coubie',Zing:'Zing'};
+  const TARGET_SCORE = 5;
+
+  function buildDeck(){
+    let deck=[];
+    for(const s of SUITS){
+      for(let r=3;r<=9;r++) deck.push({rank:r,suit:s});
+      if(s!=='Black') deck.push({rank:10,suit:s});
+    }
+    return deck;
+  }
+  function shuffle(arr){
+    const a=[...arr];
+    for(let i=a.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [a[i],a[j]]=[a[j],a[i]];
+    }
+    return a;
+  }
+  function hasSuit(hand,suit){ return hand.some(c=>c.suit===suit); }
+  function suitCounts(hand){
+    const m={}; hand.forEach(c=>m[c.suit]=(m[c.suit]||0)+1); return m;
+  }
+  function canPasse(hand, leadSuit){
+    if(!leadSuit) return false;
+    if(hand.length!==2) return false; // la Passe réserve les 2 DERNIÈRES cartes, comme décrit au chapitre 7
+    if(hasSuit(hand, leadSuit)) return false;
+    return hand[0].suit===hand[1].suit;
+  }
+  function checkAutoWin(hand){
+    const total = hand.reduce((s,c)=>s+c.rank,0);
+    if(total<=21) return {type:'total21', label:'Total ≤ 21 ('+total+')'};
+    const rankCounts={};
+    hand.forEach(c=>rankCounts[c.rank]=(rankCounts[c.rank]||0)+1);
+    const tripleRank = Object.keys(rankCounts).find(r=>rankCounts[r]>=3);
+    if(tripleRank) return {type:'triple', label:'Trois '+tripleRank+' identiques'};
+    const suitsInHand = new Set(hand.map(c=>c.suit));
+    if(suitsInHand.size===1) return {type:'flush5', label:'Cinq cartes '+hand[0].suit};
+    if(suitsInHand.size===4) return {type:'allsuits', label:'Les 4 symboles réunis'};
+    return null;
+  }
+  function sortHand(hand){ return [...hand].sort((a,b)=> a.suit===b.suit ? a.rank-b.rank : a.suit.localeCompare(b.suit)); }
+
+  // ---- game state ----
+  let state = null;
+
+  function newMatch(){
+    document.getElementById('scoreYou').textContent = '0';
+    document.getElementById('scoreAI').textContent = '0';
+    scores = {you:0, ai:0};
+    document.getElementById('matchOverOverlay').classList.add('hidden');
+    startHandSetup();
+  }
+  let scores = {you:0, ai:0};
+  let dealerIsAI = true; // Mbarga deals first hand, so you (non-dealer) start first
+
+  function startHandSetup(){
+    const deck = shuffle(buildDeck());
+    const playerHand = sortHand(deck.slice(0,5));
+    const aiHand = deck.slice(5,10);
+    state = {
+      playerHand, aiHand,
+      leader: dealerIsAI ? 'you' : 'ai', // dealer never starts
+      leadSuit: null,
+      cardsPlayedThisHand: 0,
+      trickWinners: [],
+      history: [],
+      handOver: false,
+      awaitingAI: false,
+      dealerIsAI
+    };
+    document.getElementById('cutQuestion').textContent =
+      dealerIsAI ? "Mbarga mélange. \u00abTu partages ou tu déposes ?\u00bb" : "Tu mélanges les cartes.";
+    document.getElementById('cutOverlay').classList.remove('hidden');
+    document.getElementById('btnNext').classList.add('hidden');
+    logMsg(dealerIsAI ? "Mbarga distribue." : "Tu distribues.", true);
+  }
+
+  document.getElementById('btnStart').addEventListener('click', ()=>{
+    document.getElementById('cutOverlay').classList.add('hidden');
+    renderAll();
+    checkAutoWinWindow(true);
+  });
+  document.getElementById('btnRestart').addEventListener('click', newMatch);
+
+  // ---- rendering ----
+  function cardEl(card, opts){
+    opts = opts||{};
+    const d = document.createElement('div');
+    d.className = 'card suit-'+card.suit + (opts.extraClass?(' '+opts.extraClass):'');
+    d.innerHTML = '<div class="badge"></div><div class="rank">'+card.rank+'</div><div class="suitname">'+QUARTIER_NAME[card.suit]+'</div>';
+    return d;
+  }
+
+  function renderHistory(){
+    const row = document.getElementById('historyRow');
+    row.innerHTML='';
+    if(state.history.length===0){
+      const e = document.createElement('div');
+      e.className='hchip-empty';
+      e.textContent = 'Aucune carte jouée pour l\u2019instant.';
+      row.appendChild(e);
+      return;
+    }
+    state.history.forEach(entry=>{
+      const chip = document.createElement('div');
+      if(entry.type==='passe'){
+        chip.className = 'hchip passe owner-'+entry.actor;
+        chip.textContent = 'passe';
+      } else {
+        chip.className = 'hchip suit-'+entry.card.suit+' owner-'+entry.actor;
+        chip.textContent = entry.card.rank;
+      }
+      const dot = document.createElement('div'); dot.className='dot';
+      chip.appendChild(dot);
+      row.appendChild(chip);
+    });
+    row.scrollLeft = row.scrollWidth;
+  }
+
+  function renderAll(){
+    // AI facedown row
+    const aiRow = document.getElementById('aiCardsRow');
+    aiRow.innerHTML='';
+    for(let i=0;i<state.aiHand.length;i++){
+      const fd=document.createElement('div'); fd.className='facedown'; aiRow.appendChild(fd);
+    }
+    document.getElementById('aiCount').textContent = state.aiHand.length;
+
+    // demand badge
+    const badge = document.getElementById('demandBadge');
+    if(state.leadSuit){
+      badge.innerHTML = 'commande : <b>'+QUARTIER_NAME[state.leadSuit]+'</b>';
+    } else {
+      badge.textContent = state.leader==='you' ? 'à toi de commander' : 'Mbarga commande';
+    }
+
+    // hand
+    const handEl = document.getElementById('playerHand');
+    handEl.innerHTML='';
+    const sorted = sortHand(state.playerHand);
+    const mustFollow = state.leadSuit && hasSuit(state.playerHand, state.leadSuit);
+    sorted.forEach(card=>{
+      const legal = !state.leadSuit ? true : (mustFollow ? card.suit===state.leadSuit : true);
+      const el = cardEl(card, {extraClass: legal? 'playable':'blocked'});
+      if(legal){
+        el.addEventListener('click', ()=> playerPlays(card));
+      }
+      handEl.appendChild(el);
+    });
+
+    // passe button
+    const passeBtn = document.getElementById('btnPasse');
+    const eligible = state.leader==='ai' && state.leadSuit && canPasse(state.playerHand, state.leadSuit) && !state.handOver;
+    passeBtn.classList.toggle('hidden', !eligible);
+
+    renderHistory();
+  }
+
+  function logMsg(msg, keepOne){
+    const log = document.getElementById('log');
+    if(keepOne) log.innerHTML='';
+    const span = document.createElement('span');
+    span.className='fresh';
+    span.textContent = msg;
+    log.appendChild(span);
+    Array.from(log.children).forEach((c,i,arr)=>{ if(i<arr.length-1) c.classList.remove('fresh'); });
+    while(log.children.length>4) log.removeChild(log.firstChild);
+  }
+
+  function showToast(main, sub, ms){
+    const t = document.getElementById('toast');
+    document.getElementById('toastMain').textContent = main;
+    document.getElementById('toastSub').textContent = sub||'';
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(()=> t.classList.remove('show'), ms||2200);
+  }
+
+  // ---- auto-win window ----
+  function checkAutoWinWindow(isPreCardWindow){
+    if(state.cardsPlayedThisHand>=2 || state.handOver) return;
+    const win = checkAutoWin(state.playerHand);
+    document.getElementById('btnAnnounce').classList.toggle('hidden', !win);
+    if(win) document.getElementById('btnAnnounce').dataset.label = win.label;
+
+    // AI announces immediately if eligible (within its own honest window)
+    const aiWin = checkAutoWin(state.aiHand);
+    if(aiWin && !state.handOver){
+      endHandAutoWin('ai', aiWin.label);
+    }
+  }
+  document.getElementById('btnAnnounce').addEventListener('click', ()=>{
+    const label = document.getElementById('btnAnnounce').dataset.label;
+    endHandAutoWin('you', label);
+  });
+
+  function endHandAutoWin(who, label){
+    state.handOver = true;
+    document.getElementById('btnAnnounce').classList.add('hidden');
+    document.getElementById('btnPasse').classList.add('hidden');
+    awardPoints(who, 1, 'Victoire automatique — '+label);
+  }
+
+  // ---- playing cards ----
+  function playerPlays(card){
+    if(state.handOver) return;
+    if(state.leadSuit){
+      const mustFollow = hasSuit(state.playerHand, state.leadSuit);
+      if(mustFollow && card.suit!==state.leadSuit) return; // illegal, ignore
+    }
+    removeCard(state.playerHand, card);
+    resolvePlay('you', card, false);
+  }
+
+  document.getElementById('btnPasse').addEventListener('click', ()=>{
+    if(state.handOver) return;
+    if(!canPasse(state.playerHand, state.leadSuit)) return;
+    logMsg('Toi : "Je suis en passe."');
+    resolvePlay('you', null, true);
+  });
+
+  function removeCard(hand, card){
+    const idx = hand.findIndex(c=>c.suit===card.suit && c.rank===card.rank);
+    if(idx>-1) hand.splice(idx,1);
+  }
+
+  function resolvePlay(actor, card, isPasse){
+    if(isPasse){
+      // actor sits out; leader (the other side) keeps control & leads again
+      state.cardsPlayedThisHand += 0;
+      state.history.push({type:'passe', actor});
+      showSlot(actor, null);
+      // leader stays as-is
+      renderAll();
+      afterTurn();
+      return;
+    }
+
+    state.cardsPlayedThisHand += 1;
+    state.history.push({type:'card', actor, card});
+    showSlot(actor, card);
+
+    if(!state.leadSuit){
+      // this is a lead
+      state.leadSuit = card.suit;
+      state._leadCard = card;
+      state._leadActor = actor;
+      logMsg((actor==='you'?'Toi':'Mbarga')+' commande '+QUARTIER_NAME[card.suit]+' avec le '+card.rank+'.');
+      renderAll();
+      afterTurn();
+      return;
+    }
+
+    // this is the defender's play, resolve trick
+    const leadCard = state._leadCard;
+    const leadActor = state._leadActor;
+    let winner, winningCard;
+    if(card.suit===leadCard.suit && card.rank>leadCard.rank){
+      winner = actor; winningCard = card;
+      logMsg((actor==='you'?'Toi':'Mbarga')+' prend le contrôle avec le '+card.rank+'.');
+    } else {
+      winner = leadActor; winningCard = leadCard;
+      if(card.suit!==leadCard.suit){
+        logMsg((actor==='you'?'Toi':'Mbarga')+' joue libre — pas de contrôle.');
+      } else {
+        logMsg((actor==='you'?'Toi':'Mbarga')+' suit mais reste plus faible.');
+      }
+    }
+    state.trickWinners.push({rank:winningCard.rank, winner});
+    state.leader = winner;
+    state.leadSuit = null;
+    state._leadCard = null; state._leadActor = null;
+
+    // detect "sommeil" flavor: defender followed suit with a lower card while holding a higher one earlier played later — simplified: skip deep detection, keep flavor light
+    renderAll();
+    setTimeout(()=>{ clearSlots(); afterTurn(); }, 650);
+  }
+
+  function showSlot(actor, card){
+    const slot = actor==='you' ? document.getElementById('youSlot') : document.getElementById('aiSlot');
+    slot.innerHTML='';
+    if(card){ slot.appendChild(cardEl(card)); }
+    else {
+      const p = document.createElement('div');
+      p.className='mono'; p.style.fontSize='10px'; p.style.color='var(--dust)';
+      p.textContent = 'passe';
+      slot.appendChild(p);
+    }
+  }
+  function clearSlots(){
+    document.getElementById('youSlot').innerHTML='';
+    document.getElementById('aiSlot').innerHTML='';
+  }
+
+  function afterTurn(){
+    checkAutoWinWindow();
+    if(state.handOver){ return finishHandDisplay(); }
+
+    const bothEmpty = state.playerHand.length===0 && state.aiHand.length===0;
+    if(bothEmpty){
+      return finishHandNormal();
+    }
+
+    // safety: if the side due to lead/act has no cards left, control passes to whoever still has cards
+    if(!state.leadSuit){
+      const leaderHand = state.leader==='you' ? state.playerHand : state.aiHand;
+      if(leaderHand.length===0){
+        state.leader = state.leader==='you' ? 'ai' : 'you';
+      }
+    }
+
+    if(state.leader==='ai' && !state.leadSuit && state.aiHand.length>0){
+      // AI leads
+      setTimeout(aiTakeTurn, 550);
+    } else if(state._leadActor==='you' && state.leadSuit && state.aiHand.length>0){
+      // AI must respond to your lead
+      setTimeout(aiTakeTurn, 550);
+    }
+    // otherwise: waiting on the player (nothing to schedule)
+  }
+
+  // ---- AI logic ----
+  function aiTakeTurn(){
+    if(state.handOver) return;
+    // guard against stale/duplicate timers acting out of turn: verify it is genuinely AI's turn
+    const isAIsTurnToLead = !state.leadSuit && state.leader==='ai' && state.aiHand.length>0;
+    const isAIsTurnToDefend = !!state.leadSuit && state._leadActor==='you' && state.aiHand.length>0;
+    if(!isAIsTurnToLead && !isAIsTurnToDefend) return;
+    if(!state.leadSuit){
+      aiLeads();
+    } else {
+      aiDefends();
+    }
+  }
+
+  function aiLeads(){
+    const hand = state.aiHand;
+    if(hand.length===0) return;
+    // strategy: avoid leading a suit where it only holds one weak card if possible;
+    // prefer leading a suit it has multiple of, playing a middling card, saving pairs & the 10 for late.
+    const bySuit = {};
+    hand.forEach(c=>{ (bySuit[c.suit]=bySuit[c.suit]||[]).push(c); });
+    let bestSuit = null, bestScore = -1;
+    Object.keys(bySuit).forEach(s=>{
+      const cards = bySuit[s];
+      const score = cards.length*10 - Math.max(...cards.map(c=>c.rank)); // prefer depth, keep high cards back
+      if(score>bestScore){ bestScore=score; bestSuit=s; }
+    });
+    const options = bySuit[bestSuit].sort((a,b)=>a.rank-b.rank);
+    // late game (few cards left): lead strongest to try to close it out
+    const card = hand.length<=2 ? options[options.length-1] : options[0];
+    removeCard(hand, card);
+    resolvePlay('ai', card, false);
+  }
+
+  function aiDefends(){
+    const hand = state.aiHand;
+    const leadSuit = state.leadSuit;
+    const leadCard = state._leadCard;
+    if(canPasse(hand, leadSuit) && Math.random()<0.55 && hand.length>2){
+      logMsg('Mbarga : "Je suis en passe."');
+      resolvePlay('ai', null, true);
+      return;
+    }
+    if(hasSuit(hand, leadSuit)){
+      const options = hand.filter(c=>c.suit===leadSuit).sort((a,b)=>a.rank-b.rank);
+      const canBeat = options.filter(c=>c.rank>leadCard.rank);
+      let choice;
+      if(canBeat.length>0){
+        // sommeil heuristic: if AI has another lower card in this suit AND more turns remain, sometimes play low first
+        const lowOptions = options.filter(c=>c.rank<leadCard.rank);
+        const turnsLeftRoughly = hand.length;
+        if(lowOptions.length>0 && turnsLeftRoughly>2 && Math.random()<0.5){
+          choice = lowOptions[0];
+          logMsg('Mbarga joue faible... "Tu dors ?"');
+        } else {
+          choice = canBeat[0]; // smallest winning card
+        }
+      } else {
+        choice = options[0]; // forced low, no way to win
+      }
+      removeCard(hand, choice);
+      resolvePlay('ai', choice, false);
+    } else {
+      // free play: dump weakest card overall, but avoid dumping a lone card whose suit-mate could form a passe pair unnecessarily
+      const sorted = [...hand].sort((a,b)=>a.rank-b.rank);
+      const choice = sorted[0];
+      removeCard(hand, choice);
+      resolvePlay('ai', choice, false);
+    }
+  }
+
+  // ---- end of hand ----
+  function finishHandNormal(){
+    state.handOver = true;
+    const n = state.trickWinners.length;
+    const last = state.trickWinners[n-1];
+    const prev = state.trickWinners[n-2];
+    const cora = last && last.rank===3;
+    const glacee = cora && prev && prev.rank===3 && prev.winner===last.winner;
+    const winner = last.winner;
+    if(glacee){
+      awardPoints(winner, 3, 'LA 33 GLACÉE !');
+    } else if(cora){
+      awardPoints(winner, 2, 'CORA — gain x2 !');
+    } else {
+      awardPoints(winner, 1, 'Manche remportée');
+    }
+  }
+
+  function finishHandDisplay(){
+    // for auto-win path, points already awarded in endHandAutoWin via awardPoints
+  }
+
+  function awardPoints(who, pts, label){
+    if(who==='you'){ scores.you += pts; } else { scores.ai += pts; }
+    document.getElementById('scoreYou').textContent = scores.you;
+    document.getElementById('scoreAI').textContent = scores.ai;
+
+    const mainTxt = (who==='you' ? 'Tu remportes la manche' : 'Mbarga remporte la manche');
+    showToast(label, mainTxt + ' (+'+pts+')', 2600);
+    logMsg((who==='you'?'Toi':'Mbarga')+' : '+label+' (+'+pts+' pt'+(pts>1?'s':'')+')', true);
+
+    document.getElementById('btnPasse').classList.add('hidden');
+    document.getElementById('btnAnnounce').classList.add('hidden');
+
+    if(scores.you>=TARGET_SCORE || scores.ai>=TARGET_SCORE){
+      setTimeout(()=> showMatchOver(scores.you>=TARGET_SCORE ? 'you':'ai'), 1600);
+    } else {
+      dealerIsAI = !dealerIsAI;
+      setTimeout(()=>{
+        document.getElementById('btnNext').classList.remove('hidden');
+      }, 900);
+    }
+  }
+
+  document.getElementById('btnNext').addEventListener('click', ()=>{
+    document.getElementById('btnNext').classList.add('hidden');
+    clearSlots();
+    startHandSetup();
+  });
+
+  function showMatchOver(who){
+    document.getElementById('matchOverTitle').textContent = who==='you' ? 'Tu as gagné !' : 'Mbarga a gagné.';
+    document.getElementById('matchOverText').textContent = who==='you'
+      ? 'Aristide et Gervais te regardent avec un respect nouveau.'
+      : '"C\u2019est ça le Fap Fap. Tu planifies. Le jeu décide." — Mbarga';
+    document.getElementById('matchOverOverlay').classList.remove('hidden');
+  }
+
+  newMatch();
+})();
+</script>
+</body>
+</html>
